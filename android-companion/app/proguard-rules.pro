@@ -1,0 +1,3 @@
+-keep class com.ncpcall.companion.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**

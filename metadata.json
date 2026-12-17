@@ -1,0 +1,6 @@
+{
+  "name": "NCP CALL",
+  "description": "Real SIM-based cellular calling platform bridging PC browsers and dual-SIM Android phones for Dialog and Mobitel networks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

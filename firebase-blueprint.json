@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User telephony and gateway preferences stored under the user's private settings document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "defaultCarrier": {
+          "type": "string",
+          "enum": ["DIALOG", "MOBITEL", "ASK_EVERY_TIME"]
+        },
+        "defaultSubscriptionId": {
+          "type": "integer"
+        },
+        "desktopNotifications": {
+          "type": "boolean"
+        },
+        "autoSyncDeviceLogs": {
+          "type": "boolean"
+        },
+        "countryDialCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 6,
+          "pattern": "^\\+[0-9]{1,5}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "defaultCarrier",
+        "desktopNotifications",
+        "autoSyncDeviceLogs",
+        "countryDialCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "Personal phonebook contact owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phoneNumber": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 20,
+          "pattern": "^\\+?[0-9*#]{5,20}$"
+        },
+        "preferredCarrier": {
+          "type": "string",
+          "enum": ["AUTO", "DIALOG", "MOBITEL"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "phoneNumber",
+        "preferredCarrier",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuthorizedDevice": {
+      "title": "AuthorizedDevice",
+      "description": "Paired Android telephony gateway device bound to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "androidVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "appVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "lastKnownCarriers": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "revoked": {
+          "type": "boolean"
+        },
+        "pairedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "deviceId",
+        "deviceName",
+        "manufacturer",
+        "model",
+        "androidVersion",
+        "appVersion",
+        "revoked",
+        "pairedAt",
+        "lastSeenAt",
+        "updatedAt"
+      ]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Genuine cellular call record synchronized from real Android TelephonyManager/InCallService events.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerNumber": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "contactName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["INCOMING", "OUTGOING"]
+        },
+        "carrier": {
+          "type": "string",
+          "enum": ["DIALOG", "MOBITEL", "OTHER", "UNKNOWN"]
+        },
+        "simDisplayName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "slotIndex": {
+          "type": "integer"
+        },
+        "subscriptionId": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "IDLE",
+            "DIALING",
+            "RINGING",
+            "ACTIVE",
+            "HOLDING",
+            "DISCONNECTED",
+            "FAILED",
+            "REJECTED",
+            "MISSED"
+          ]
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "disconnectReason": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "startedAtMs": {
+          "type": "integer"
+        },
+        "connectedAtMs": {
+          "type": "integer"
+        },
+        "endedAtMs": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "callId",
+        "deviceId",
+        "callerNumber",
+        "direction",
+        "carrier",
+        "status",
+        "durationSeconds",
+        "startedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private telephony settings for the authenticated user."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Contacts owned by the authenticated user."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/AuthorizedDevice" },
+      "description": "Authorized Android gateway devices paired by the user."
+    },
+    "/users/{userId}/callHistory/{callId}": {
+      "schema": { "$ref": "#/entities/CallRecord" },
+      "description": "Real cellular call history events synced from the user's Android device."
+    }
+  }
+}

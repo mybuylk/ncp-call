@@ -1,0 +1,364 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Primitive Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'defaultCarrier',
+          'desktopNotifications',
+          'autoSyncDeviceLogs',
+          'countryDialCode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'defaultCarrier',
+          'defaultSubscriptionId',
+          'desktopNotifications',
+          'autoSyncDeviceLogs',
+          'countryDialCode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.defaultCarrier in ['DIALOG', 'MOBITEL', 'ASK_EVERY_TIME']
+        && (!('defaultSubscriptionId' in data) || (data.defaultSubscriptionId is int && data.defaultSubscriptionId >= -1 && data.defaultSubscriptionId <= 999999))
+        && data.desktopNotifications is bool
+        && data.autoSyncDeviceLogs is bool
+        && data.countryDialCode is string
+        && data.countryDialCode.size() >= 2
+        && data.countryDialCode.size() <= 6
+        && data.countryDialCode.matches('^\\+[0-9]{1,5}$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'phoneNumber',
+          'preferredCarrier',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'phoneNumber',
+          'preferredCarrier',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 80
+        && data.phoneNumber is string
+        && data.phoneNumber.size() >= 5
+        && data.phoneNumber.size() <= 20
+        && data.phoneNumber.matches('^\\+?[0-9*#]{5,20}$')
+        && data.preferredCarrier in ['AUTO', 'DIALOG', 'MOBITEL']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 240))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDevice(data, userId, deviceId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'deviceId',
+          'deviceName',
+          'manufacturer',
+          'model',
+          'androidVersion',
+          'appVersion',
+          'revoked',
+          'pairedAt',
+          'lastSeenAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'deviceId',
+          'deviceName',
+          'manufacturer',
+          'model',
+          'androidVersion',
+          'appVersion',
+          'lastKnownCarriers',
+          'revoked',
+          'pairedAt',
+          'lastSeenAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.deviceId is string
+        && data.deviceId == deviceId
+        && data.deviceId.size() >= 4
+        && data.deviceId.size() <= 128
+        && data.deviceName is string
+        && data.deviceName.size() >= 1
+        && data.deviceName.size() <= 80
+        && data.manufacturer is string
+        && data.manufacturer.size() >= 1
+        && data.manufacturer.size() <= 60
+        && data.model is string
+        && data.model.size() >= 1
+        && data.model.size() <= 60
+        && data.androidVersion is string
+        && data.androidVersion.size() >= 1
+        && data.androidVersion.size() <= 32
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 32
+        && (!('lastKnownCarriers' in data) || (data.lastKnownCarriers is string && data.lastKnownCarriers.size() <= 120))
+        && data.revoked is bool
+        && data.pairedAt is timestamp
+        && data.lastSeenAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isTerminalCallStatus(status) {
+      return status in ['DISCONNECTED', 'FAILED', 'REJECTED', 'MISSED'];
+    }
+
+    function isValidCallRecord(data, userId, callId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'callId',
+          'deviceId',
+          'callerNumber',
+          'direction',
+          'carrier',
+          'status',
+          'durationSeconds',
+          'startedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'callId',
+          'deviceId',
+          'callerNumber',
+          'contactName',
+          'direction',
+          'carrier',
+          'simDisplayName',
+          'slotIndex',
+          'subscriptionId',
+          'status',
+          'durationSeconds',
+          'disconnectReason',
+          'startedAtMs',
+          'connectedAtMs',
+          'endedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && data.callId is string
+        && data.callId == callId
+        && data.callId.size() >= 4
+        && data.callId.size() <= 128
+        && isValidId(data.deviceId)
+        && data.callerNumber is string
+        && data.callerNumber.size() >= 1
+        && data.callerNumber.size() <= 24
+        && (!('contactName' in data) || (data.contactName is string && data.contactName.size() <= 80))
+        && data.direction in ['INCOMING', 'OUTGOING']
+        && data.carrier in ['DIALOG', 'MOBITEL', 'OTHER', 'UNKNOWN']
+        && (!('simDisplayName' in data) || (data.simDisplayName is string && data.simDisplayName.size() <= 64))
+        && (!('slotIndex' in data) || (data.slotIndex is int && data.slotIndex >= -1 && data.slotIndex <= 4))
+        && (!('subscriptionId' in data) || (data.subscriptionId is int && data.subscriptionId >= -1 && data.subscriptionId <= 999999))
+        && data.status in ['IDLE', 'DIALING', 'RINGING', 'ACTIVE', 'HOLDING', 'DISCONNECTED', 'FAILED', 'REJECTED', 'MISSED']
+        && data.durationSeconds is int
+        && data.durationSeconds >= 0
+        && data.durationSeconds <= 86400
+        && (!('disconnectReason' in data) || (data.disconnectReason is string && data.disconnectReason.size() <= 120))
+        && data.startedAtMs is int
+        && data.startedAtMs > 0
+        && (!('connectedAtMs' in data) || (data.connectedAtMs is int && data.connectedAtMs >= 0))
+        && (!('endedAtMs' in data) || (data.endedAtMs is int && data.endedAtMs >= 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId) && settingId == 'telephony';
+        allow list: if isOwner(userId);
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(settingId)
+          && settingId == 'telephony'
+          && isValidUserSettings(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(settingId)
+          && settingId == 'telephony'
+          && isValidUserSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'defaultCarrier',
+            'defaultSubscriptionId',
+            'desktopNotifications',
+            'autoSyncDeviceLogs',
+            'countryDialCode',
+            'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow list: if isOwner(userId);
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(contactId)
+          && isValidContact(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(contactId)
+          && isValidContact(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'phoneNumber',
+            'preferredCarrier',
+            'notes',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(contactId);
+      }
+
+      match /devices/{deviceId} {
+        allow get: if isOwner(userId) && isValidId(deviceId);
+        allow list: if isOwner(userId);
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(deviceId)
+          && isValidDevice(incoming(), userId, deviceId)
+          && incoming().revoked == false
+          && incoming().pairedAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(deviceId)
+          && isValidDevice(incoming(), userId, deviceId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().deviceId == existing().deviceId
+          && incoming().pairedAt == existing().pairedAt
+          && incoming().updatedAt == request.time
+          && !(existing().revoked == true && incoming().revoked == false)
+          && (
+            (
+              incoming().revoked == true
+              && incoming().diff(existing()).affectedKeys().hasOnly(['revoked', 'updatedAt'])
+            ) || (
+              existing().revoked == false
+              && incoming().revoked == false
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'deviceName',
+                'appVersion',
+                'androidVersion',
+                'lastKnownCarriers',
+                'lastSeenAt',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(deviceId);
+      }
+
+      match /callHistory/{callId} {
+        allow get: if isOwner(userId) && isValidId(callId);
+        allow list: if isOwner(userId);
+        allow create: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(callId)
+          && isValidCallRecord(incoming(), userId, callId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedUser()
+          && isOwner(userId)
+          && isValidId(callId)
+          && isValidCallRecord(incoming(), userId, callId)
+          && !isTerminalCallStatus(existing().status)
+          && incoming().ownerId == existing().ownerId
+          && incoming().callId == existing().callId
+          && incoming().deviceId == existing().deviceId
+          && incoming().direction == existing().direction
+          && incoming().startedAtMs == existing().startedAtMs
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'callerNumber',
+            'contactName',
+            'carrier',
+            'simDisplayName',
+            'slotIndex',
+            'subscriptionId',
+            'status',
+            'durationSeconds',
+            'disconnectReason',
+            'connectedAtMs',
+            'endedAtMs',
+            'updatedAt'
+          ]);
+        allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(callId);
+      }
+    }
+  }
+}

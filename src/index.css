@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ncp-bg: #080d18;
+    --ncp-surface: #101827;
+    --ncp-accent-primary: #00d5c0;
+    --ncp-accent-secondary: #2677ff;
+    --ncp-text: #f5f7fa;
+    --ncp-error: #ff4757;
+  }
+
+  html {
+    background-color: #080d18;
+    color: #f5f7fa;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.ncp-glass {
+  background: rgba(16, 24, 39, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(245, 247, 250, 0.08);
+}
+
+.ncp-surface {
+  background-color: #101827;
+  border: 1px solid rgba(245, 247, 250, 0.08);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
