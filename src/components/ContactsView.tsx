@@ -78,7 +78,16 @@ export function ContactsView({
       }
       resetForm();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save contact.');
+      let msg = err instanceof Error ? err.message : 'Unable to save contact.';
+      if (msg.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(msg) as { error?: string };
+          if (parsed.error) msg = parsed.error;
+        } catch {
+          // keep original message
+        }
+      }
+      setFormError(msg);
     } finally {
       setSaving(false);
     }
@@ -168,9 +177,15 @@ export function ContactsView({
                 }
                 className="w-full rounded-lg bg-[#080D18] border border-white/10 px-3.5 py-2 text-sm text-[#F5F7FA] focus:outline-none focus:border-[#00D5C0]"
               >
-                <option value="AUTO">Use Active Selection</option>
-                <option value="DIALOG">Dialog</option>
-                <option value="MOBITEL">Mobitel</option>
+                <option value="AUTO" className="bg-[#080D18] text-[#F5F7FA]">
+                  Use Active Selection
+                </option>
+                <option value="DIALOG" className="bg-[#080D18] text-[#F5F7FA]">
+                  Dialog
+                </option>
+                <option value="MOBITEL" className="bg-[#080D18] text-[#F5F7FA]">
+                  Mobitel
+                </option>
               </select>
             </div>
           </div>

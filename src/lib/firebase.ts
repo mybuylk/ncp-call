@@ -252,12 +252,19 @@ export async function createContact(
     notes?: string;
   }
 ): Promise<void> {
+  if (!auth.currentUser) {
+    throw new Error('You must be signed in with a verified account to add contacts.');
+  }
   const cleanName = input.name.trim().slice(0, 80);
   const cleanPhone = sanitizePhoneNumber(input.phoneNumber);
   if (!cleanName || !VALID_PHONE_REGEX.test(cleanPhone)) {
     throw new Error('Contact name and a valid phone number (5–20 digits) are required.');
   }
-  const contactId = sanitizeId(`contact_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`);
+  const randomSuffix =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+      : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  const contactId = sanitizeId(`contact_${randomSuffix}`);
   const path = `users/${uid}/contacts/${contactId}`;
   const payload: Record<string, unknown> = {
     ownerId: uid,
