@@ -18,6 +18,7 @@ import type {
   OnlineAndroidDevice,
   PairingSessionResponse,
 } from '../types/telephony';
+import { getGatewayHttpUrl } from '../lib/gateway';
 
 interface ConnectedDevicesViewProps {
   getIdToken: () => Promise<string | null>;
@@ -71,7 +72,7 @@ export function ConnectedDevicesView({
     try {
       const token = await getIdToken();
       if (!token) throw new Error('Authentication required.');
-      const res = await fetch('/api/pairing/create', {
+      const res = await fetch(getGatewayHttpUrl('/api/pairing/create'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -96,7 +97,7 @@ export function ConnectedDevicesView({
     try {
       const token = await getIdToken();
       if (!token) return;
-      const res = await fetch('/api/companion/files', {
+      const res = await fetch(getGatewayHttpUrl('/api/companion/files'), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = (await res.json()) as { files?: Array<{ path: string; size: number }> };
@@ -114,7 +115,7 @@ export function ConnectedDevicesView({
     const token = providedToken ?? (await getIdToken());
     if (!token) return;
     setSelectedFilePath(relPath);
-    const res = await fetch(`/api/companion/file?path=${encodeURIComponent(relPath)}`, {
+    const res = await fetch(getGatewayHttpUrl(`/api/companion/file?path=${encodeURIComponent(relPath)}`), {
       headers: { Authorization: `Bearer ${token}` },
     });
     const data = (await res.json()) as { content?: string };

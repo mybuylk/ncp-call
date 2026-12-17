@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ncp-call-gateway
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEVICE_TOKEN_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GITHUB_REPOSITORY
+        sync: false
+      - key: GITHUB_BRANCH
+        value: main
+      - key: GITHUB_WORKFLOW_FILE
+        value: android-build.yml

@@ -10,6 +10,7 @@ import type {
   OnlineAndroidDevice,
 } from '../types/telephony';
 import { syncCallEventToFirestore, upsertPairedDevice } from '../lib/firebase';
+import { getGatewayWsUrl } from '../lib/gateway';
 
 export type SocketConnectionState = 'DISCONNECTED' | 'CONNECTING' | 'AUTHENTICATED';
 
@@ -89,8 +90,7 @@ export function useGatewaySocket({
         const idToken = await user.getIdToken();
         if (cancelled) return;
 
-        const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${proto}//${window.location.host}/ws`;
+        const wsUrl = getGatewayWsUrl();
         const ws = new WebSocket(wsUrl);
         socketRef.current = ws;
 

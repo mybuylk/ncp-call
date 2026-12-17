@@ -41,6 +41,7 @@ import {
   subscribeUserSettings,
   updateContact,
 } from './lib/firebase';
+import { getGatewayHttpUrl } from './lib/gateway';
 import type {
   AuthorizedDeviceRecord,
   CallHistoryRecord,
@@ -182,7 +183,7 @@ function NcpCallShell() {
     async (deviceId: string) => {
       if (!user) return;
       const token = await user.getIdToken();
-      await fetch(`/api/devices/${encodeURIComponent(deviceId)}/revoke`, {
+      await fetch(getGatewayHttpUrl(`/api/devices/${encodeURIComponent(deviceId)}/revoke`), {
         method: 'POST',
         headers: { Authorization: `Bearer ${token}` },
       });

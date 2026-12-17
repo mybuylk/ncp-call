@@ -17,6 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { ApkBuilderStatusResponse } from '../types/apkBuilder';
+import { getGatewayHttpUrl } from '../lib/gateway';
 
 interface ApkBuilderViewProps {
   getIdToken: () => Promise<string | null>;
@@ -64,7 +65,7 @@ export function ApkBuilderView({ getIdToken }: ApkBuilderViewProps) {
         if (!token) return;
         const targetRun = runIdOverride !== undefined ? runIdOverride : selectedRunId;
         const qs = targetRun ? `?runId=${targetRun}` : '';
-        const res = await fetch(`/api/apk-builder/status${qs}`, {
+        const res = await fetch(getGatewayHttpUrl(`/api/apk-builder/status${qs}`), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = (await res.json()) as ApkBuilderStatusResponse & { error?: string };
@@ -109,7 +110,7 @@ export function ApkBuilderView({ getIdToken }: ApkBuilderViewProps) {
       try {
         const token = await getIdToken();
         if (!token) return;
-        const res = await fetch(`/api/apk-builder/logs/${runId}`, {
+        const res = await fetch(getGatewayHttpUrl(`/api/apk-builder/logs/${runId}`), {
           headers: { Authorization: `Bearer ${token}` },
         });
         const data = (await res.json()) as { logText?: string; error?: string };
@@ -144,7 +145,7 @@ export function ApkBuilderView({ getIdToken }: ApkBuilderViewProps) {
       if (versionName.trim()) payload.versionName = versionName.trim();
       if (versionCode.trim()) payload.versionCode = versionCode.trim();
 
-      const res = await fetch('/api/apk-builder/trigger', {
+      const res = await fetch(getGatewayHttpUrl('/api/apk-builder/trigger'), {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -178,7 +179,7 @@ export function ApkBuilderView({ getIdToken }: ApkBuilderViewProps) {
     try {
       const token = await getIdToken();
       if (!token) throw new Error('Authentication required.');
-      const res = await fetch(`/api/apk-builder/download/${statusData.latestArtifact.id}`, {
+      const res = await fetch(getGatewayHttpUrl(`/api/apk-builder/download/${statusData.latestArtifact.id}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
